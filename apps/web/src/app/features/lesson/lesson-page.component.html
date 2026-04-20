@@ -1,0 +1,10 @@
+<section class="p-4">
+  <h1 class="text-xl font-bold">Lição {{ lessonId() }}</h1>
+  @for (exercise of exercises(); track exercise.prompt) {
+    <mat-card class="mb-3">
+      <mat-card-title>{{ exercise.kind }}</mat-card-title>
+      <mat-card-content>{{ exercise.prompt }}</mat-card-content>
+      <button mat-flat-button color="primary">Responder</button>
+    </mat-card>
+  }
+</section>

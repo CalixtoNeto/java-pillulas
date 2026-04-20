@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "baseUrl": ".",
+    "paths": {
+      "@java-pillulas/shared-models": ["libs/shared-models/src/index.ts"],
+      "@java-pillulas/shared-ui": ["libs/shared-ui/src/index.ts"],
+      "@java-pillulas/lesson-domain": ["libs/lesson-domain/src/index.ts"],
+      "@java-pillulas/progress-domain": ["libs/progress-domain/src/index.ts"],
+      "@java-pillulas/gamification-domain": ["libs/gamification-domain/src/index.ts"],
+      "@java-pillulas/auth-domain": ["libs/auth-domain/src/index.ts"]
+    }
+  }
+}

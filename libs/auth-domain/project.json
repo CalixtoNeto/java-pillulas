@@ -1,0 +1,15 @@
+{
+  "name": "auth-domain",
+  "sourceRoot": "libs/auth-domain/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {"command": "eslint libs/auth-domain/src --ext .ts"}
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {"command": "jest libs/auth-domain/src --passWithNoTests"}
+    }
+  }
+}

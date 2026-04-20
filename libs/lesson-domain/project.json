@@ -1,0 +1,15 @@
+{
+  "name": "lesson-domain",
+  "sourceRoot": "libs/lesson-domain/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {"command": "eslint libs/lesson-domain/src --ext .ts"}
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {"command": "jest libs/lesson-domain/src --passWithNoTests"}
+    }
+  }
+}

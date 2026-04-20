@@ -1,0 +1,28 @@
+<section class="mx-auto flex min-h-screen max-w-md flex-col gap-4 p-4">
+  <mat-card>
+    <mat-card-header><mat-card-title>Java Pílulas Dashboard</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <p>XP: {{ xp() }} • {{ xpLevel() }}</p>
+      <p>Streak: {{ streak() }} dias</p>
+      <mat-progress-bar mode="determinate" [value]="progress()"></mat-progress-bar>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-title>Trilhas</mat-card-title>
+    <mat-card-content>
+      <ul>
+        <li *ngFor="let trail of trails()">{{ trail }}</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-title>Badges</mat-card-title>
+    <mat-card-content>
+      <ul>
+        <li *ngFor="let badge of badges()">{{ badge }}</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</section>
