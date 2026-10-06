@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens de cor globais usados por Angular Material + Tailwind juntos */
+:root {
+  --java-orange: #f89820;
+  --java-dark: #1a1a2e;
+  --java-surface: #16213e;
+  --java-card: #0f3460;
+  --java-accent: #e94560;
+
+  /* Override do tema Material para combinar com identidade visual */
+  --mdc-filled-button-container-color: var(--java-orange);
+  --mat-progress-spinner-active-indicator-color: var(--java-orange);
+}
+
+/* Base geral */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--java-dark);
+  color: #e2e8f0;
+  font-family: 'IBM Plex Sans', sans-serif;
+  margin: 0;
+}
+
+/* Scroll suave global */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar estilizada — detalhe que faz diferença no desktop */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--java-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--java-card);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--java-orange);
+}
+
+/* Remove outline do Angular Material que conflita com Tailwind */
+.mat-mdc-button-base:focus-visible {
+  outline: 2px solid var(--java-orange);
+  outline-offset: 2px;
+}

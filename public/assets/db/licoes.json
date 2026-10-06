@@ -1,0 +1,500 @@
+[
+  {
+    "id": 1,
+    "titulo": "Encapsulamento com getters e setters",
+    "categoria": "OOP",
+    "nivel": "iniciante",
+    "explicacao": "Encapsulamento protege os campos internos de uma classe expondo apenas o necessário via métodos públicos. Isso evita que o estado interno seja corrompido por código externo.",
+    "trechoDecodigo": "public class Conta {\n    private double saldo;\n\n    public double getSaldo() {\n        return saldo;\n    }\n\n    public void depositar(double valor) {\n        if (valor > 0) saldo += valor;\n    }\n}",
+    "pergunta": "Por que declaramos o campo `saldo` como `private`?",
+    "opcoes": [
+      "Para economizar memória",
+      "Para impedir acesso direto externo e proteger o estado",
+      "Para torná-lo mais rápido",
+      "Private é o modificador padrão em Java"
+    ],
+    "respostaCorreta": "Para impedir acesso direto externo e proteger o estado",
+    "adr": {
+      "contexto": "Uma classe de conta bancária expõe o campo saldo. Qualquer código externo pode atribuir valores inválidos (negativos) e corromper o estado.",
+      "decisao": "Declarar o campo como private e expor apenas operações que preservam a invariante (depositar valida valor > 0).",
+      "consequencias": "Invariantes ficam em um único lugar e são testáveis isoladamente. Custo: mais métodos e menos acesso 'conveniente' ao estado.",
+      "alternativas": "Campo público com validação nos chamadores (frágil, duplica regra); objeto imutável (record) quando não há mutação."
+    }
+  },
+  {
+    "id": 2,
+    "titulo": "Herança e super()",
+    "categoria": "OOP",
+    "nivel": "iniciante",
+    "explicacao": "Herança permite que uma subclasse reutilize comportamento da superclasse. O construtor da superclasse é invocado com `super()` — obrigatório quando não existe construtor sem argumentos.",
+    "trechoDecodigo": "public class Animal {\n    protected String nome;\n    public Animal(String nome) { this.nome = nome; }\n    public void falar() { System.out.println(\"...\"); }\n}\n\npublic class Cachorro extends Animal {\n    public Cachorro(String nome) {\n        super(nome);\n    }\n    @Override\n    public void falar() { System.out.println(nome + \": Au!\"); }\n}",
+    "pergunta": "O que acontece se você não chamar `super()` num construtor de subclasse que exige argumentos?",
+    "opcoes": [
+      "O Java usa null automaticamente",
+      "Erro de compilação",
+      "O construtor da subclasse é ignorado",
+      "O objeto não é criado em runtime"
+    ],
+    "respostaCorreta": "Erro de compilação",
+    "adr": {
+      "contexto": "Várias classes compartilham comportamento. Copiar código gera divergência; precisamos reutilizar com garantia de inicialização.",
+      "decisao": "Usar herança só quando existe relação 'é um' real, delegando a inicialização ao construtor da superclasse via super().",
+      "consequencias": "Reuso e polimorfismo, ao custo de acoplamento forte entre pai e filho. Mudanças na superclasse afetam todas as subclasses.",
+      "alternativas": "Composição + interfaces (preferida quando a relação é 'tem um' ou o comportamento varia)."
+    }
+  },
+  {
+    "id": 3,
+    "titulo": "Polimorfismo em tempo de execução",
+    "categoria": "OOP",
+    "nivel": "intermediario",
+    "explicacao": "Polimorfismo permite que uma referência do tipo pai aponte para objetos filhos. O método chamado é determinado em tempo de execução (dynamic dispatch), não em compilação.",
+    "trechoDecodigo": "Animal a = new Cachorro(\"Rex\");\na.falar(); // imprime \"Rex: Au!\" — não \"...\"",
+    "pergunta": "Qual mecanismo Java usa para decidir qual versão de `falar()` chamar?",
+    "opcoes": [
+      "Static dispatch em compilação",
+      "Dynamic dispatch em runtime",
+      "O tipo da variável determina",
+      "A JVM escolhe aleatoriamente"
+    ],
+    "respostaCorreta": "Dynamic dispatch em runtime",
+    "adr": {
+      "contexto": "O código cliente precisa tratar vários tipos de Animal sem conhecer cada subclasse concreta.",
+      "decisao": "Programar contra o tipo pai/interface e deixar o dynamic dispatch escolher a implementação em runtime.",
+      "consequencias": "Novos tipos entram sem alterar o cliente (Open/Closed). Custo: o fluxo exato só se conhece em execução, exigindo bons testes por contrato.",
+      "alternativas": "switch/if por tipo (viola OCP e cresce a cada novo caso)."
+    }
+  },
+  {
+    "id": 4,
+    "titulo": "Interfaces vs Classes Abstratas",
+    "categoria": "OOP",
+    "nivel": "intermediario",
+    "explicacao": "Interface define contrato (o quê), sem estado. Classe abstrata pode ter estado e implementações parciais. Use interface para comportamento compartilhado sem hierarquia; abstrata quando há lógica comum real.",
+    "trechoDecodigo": "public interface Voavel {\n    void voar();\n    default String descricao() { return \"Eu voo!\"; }\n}\n\npublic abstract class Ave {\n    protected String especie;\n    public abstract void cantar();\n    public void respirar() { System.out.println(\"Respirando...\"); }\n}",
+    "pergunta": "A partir do Java 8, interfaces podem ter:",
+    "opcoes": [
+      "Apenas constantes",
+      "Métodos default com implementação",
+      "Campos de instância",
+      "Construtores"
+    ],
+    "respostaCorreta": "Métodos default com implementação"
+  },
+  {
+    "id": 5,
+    "titulo": "O contrato equals() e hashCode()",
+    "categoria": "OOP",
+    "nivel": "avancado",
+    "explicacao": "Se dois objetos são iguais por equals(), DEVEM ter o mesmo hashCode(). Violar isso quebra HashMap, HashSet e qualquer estrutura baseada em hash.",
+    "trechoDecodigo": "public class Produto {\n    private final String sku;\n\n    @Override\n    public boolean equals(Object o) {\n        if (this == o) return true;\n        if (!(o instanceof Produto p)) return false;\n        return sku.equals(p.sku);\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(sku);\n    }\n}",
+    "pergunta": "O que ocorre se você sobrescrever `equals()` mas NÃO sobrescrever `hashCode()`?",
+    "opcoes": [
+      "Nada — são independentes",
+      "Dois objetos iguais podem cair em buckets diferentes no HashMap",
+      "O compilador exige os dois juntos",
+      "NullPointerException em runtime"
+    ],
+    "respostaCorreta": "Dois objetos iguais podem cair em buckets diferentes no HashMap"
+  },
+  {
+    "id": 6,
+    "titulo": "ArrayList vs LinkedList",
+    "categoria": "Collections",
+    "nivel": "iniciante",
+    "explicacao": "ArrayList usa array interno — acesso O(1) por índice, inserção no meio O(n). LinkedList usa nós encadeados — inserção no início/meio O(1), acesso por índice O(n). Escolha conforme o padrão de uso.",
+    "trechoDecodigo": "List<String> array = new ArrayList<>();  // rápido para get(i)\nList<String> linked = new LinkedList<>();  // rápido para add(0, x)\n\narray.add(\"Java\");\nlinked.addFirst(\"Java\");",
+    "pergunta": "Para um caso com muita leitura por índice e poucas inserções, qual é preferível?",
+    "opcoes": [
+      "LinkedList",
+      "ArrayList",
+      "São idênticos em performance",
+      "Depende da JVM"
+    ],
+    "respostaCorreta": "ArrayList"
+  },
+  {
+    "id": 7,
+    "titulo": "HashMap: como funciona internamente",
+    "categoria": "Collections",
+    "nivel": "intermediario",
+    "explicacao": "HashMap distribui entradas em buckets usando hashCode(). Colisões são resolvidas por lista encadeada (Java 7) ou árvore rubro-negra quando o bucket tem >8 entradas (Java 8+). Fator de carga padrão é 0,75.",
+    "trechoDecodigo": "Map<String, Integer> estoque = new HashMap<>();\nestoque.put(\"caneta\", 100);\nestoque.put(\"papel\", 500);\n\nint qtd = estoque.getOrDefault(\"borracha\", 0);",
+    "pergunta": "Por que um hashCode() que sempre retorna a mesma constante degrada o HashMap?",
+    "opcoes": [
+      "Não afeta — HashMap rebalanceia sozinho",
+      "Todas as entradas ficam no mesmo bucket, virando uma lista O(n)",
+      "A JVM lança StackOverflowError",
+      "O mapa para de aceitar novos valores"
+    ],
+    "respostaCorreta": "Todas as entradas ficam no mesmo bucket, virando uma lista O(n)"
+  },
+  {
+    "id": 8,
+    "titulo": "Iterando com entrySet()",
+    "categoria": "Collections",
+    "nivel": "iniciante",
+    "explicacao": "Iterar sobre keySet() e chamar get() para cada chave faz duas buscas por entrada. Usar entrySet() acessa chave e valor em uma única passagem — mais eficiente.",
+    "trechoDecodigo": "Map<String, Integer> precos = Map.of(\"Java\", 59, \"Python\", 49);\n\n// Ruim: duas buscas por iteração\nfor (String k : precos.keySet()) {\n    System.out.println(k + \" = \" + precos.get(k));\n}\n\n// Bom: acesso único\nfor (Map.Entry<String, Integer> e : precos.entrySet()) {\n    System.out.println(e.getKey() + \" = \" + e.getValue());\n}",
+    "pergunta": "Por que `entrySet()` é mais eficiente que `keySet()` + `get()`?",
+    "opcoes": [
+      "entrySet usa cache interno",
+      "Evita uma busca extra no mapa por iteração",
+      "Retorna uma lista ordenada",
+      "Usa menos memória"
+    ],
+    "respostaCorreta": "Evita uma busca extra no mapa por iteração"
+  },
+  {
+    "id": 9,
+    "titulo": "Collections.unmodifiableList vs List.of",
+    "categoria": "Collections",
+    "nivel": "intermediario",
+    "explicacao": "List.of() cria uma lista verdadeiramente imutável. Collections.unmodifiableList() cria uma view imutável — a lista original ainda pode ser modificada por quem a possui.",
+    "trechoDecodigo": "List<String> original = new ArrayList<>(List.of(\"a\", \"b\"));\nList<String> view = Collections.unmodifiableList(original);\n\noriginal.add(\"c\");\nSystem.out.println(view); // [a, b, c] — view reflete a mudança!\n\nList<String> imutavel = List.of(\"x\", \"y\");\nimutavel.add(\"z\"); // UnsupportedOperationException",
+    "pergunta": "Qual a diferença fundamental entre `List.of()` e `Collections.unmodifiableList()`?",
+    "opcoes": [
+      "São equivalentes",
+      "List.of é realmente imutável; unmodifiableList é apenas uma view",
+      "unmodifiableList é mais rápido",
+      "List.of aceita null; unmodifiableList não"
+    ],
+    "respostaCorreta": "List.of é realmente imutável; unmodifiableList é apenas uma view"
+  },
+  {
+    "id": 10,
+    "titulo": "PriorityQueue: fila de prioridade",
+    "categoria": "Collections",
+    "nivel": "intermediario",
+    "explicacao": "PriorityQueue implementa um heap mínimo por padrão — poll() remove sempre o menor elemento. Útil para algoritmos de scheduling, Dijkstra, etc.",
+    "trechoDecodigo": "PriorityQueue<Integer> fila = new PriorityQueue<>();\nfila.add(5);\nfila.add(1);\nfila.add(3);\n\nSystem.out.println(fila.poll()); // 1\nSystem.out.println(fila.poll()); // 3",
+    "pergunta": "Qual elemento `poll()` remove de uma PriorityQueue com comparador padrão?",
+    "opcoes": [
+      "O último inserido",
+      "O primeiro inserido",
+      "O menor elemento",
+      "O maior elemento"
+    ],
+    "respostaCorreta": "O menor elemento"
+  },
+  {
+    "id": 11,
+    "titulo": "Introdução à Stream API",
+    "categoria": "Streams",
+    "nivel": "iniciante",
+    "explicacao": "Streams processam sequências de elementos com operações encadeadas (pipeline). Operações intermediárias (filter, map) são lazy — só executam quando uma operação terminal (collect, forEach) é chamada.",
+    "trechoDecodigo": "List<String> linguagens = List.of(\"Java\", \"Kotlin\", \"Groovy\", \"Scala\");\n\nList<String> comJ = linguagens.stream()\n    .filter(l -> l.startsWith(\"J\"))\n    .map(String::toUpperCase)\n    .collect(Collectors.toList());\n\nSystem.out.println(comJ); // [JAVA]",
+    "pergunta": "O que significa dizer que operações intermediárias de Stream são \"lazy\"?",
+    "opcoes": [
+      "Executam em thread separada",
+      "Só executam quando uma operação terminal é chamada",
+      "São mais lentas que loops",
+      "Precisam de import especial"
+    ],
+    "respostaCorreta": "Só executam quando uma operação terminal é chamada"
+  },
+  {
+    "id": 12,
+    "titulo": "map() vs flatMap()",
+    "categoria": "Streams",
+    "nivel": "intermediario",
+    "explicacao": "map() transforma cada elemento em um único resultado. flatMap() transforma cada elemento numa stream e achata tudo numa stream única — essencial para coleções de coleções.",
+    "trechoDecodigo": "List<List<Integer>> matriz = List.of(List.of(1,2), List.of(3,4));\n\n// flatMap produz Stream<Integer> — achatado\nList<Integer> plano = matriz.stream()\n    .flatMap(List::stream)\n    .collect(Collectors.toList()); // [1, 2, 3, 4]",
+    "pergunta": "Quando usar `flatMap()` em vez de `map()`?",
+    "opcoes": [
+      "Quando quiser transformar o tipo",
+      "Quando cada elemento mapeia para uma coleção que deve ser achatada",
+      "Quando a operação é assíncrona",
+      "Quando há elementos nulos"
+    ],
+    "respostaCorreta": "Quando cada elemento mapeia para uma coleção que deve ser achatada"
+  },
+  {
+    "id": 13,
+    "titulo": "Collectors.groupingBy()",
+    "categoria": "Streams",
+    "nivel": "intermediario",
+    "explicacao": "groupingBy() agrupa elementos em um Map por uma chave derivada. É o equivalente de GROUP BY do SQL em Java.",
+    "trechoDecodigo": "record Produto(String categoria, double preco) {}\n\nList<Produto> produtos = List.of(\n    new Produto(\"livro\", 39.9),\n    new Produto(\"curso\", 199.9),\n    new Produto(\"livro\", 59.9)\n);\n\nMap<String, List<Produto>> porCategoria =\n    produtos.stream()\n        .collect(Collectors.groupingBy(Produto::categoria));\n// {livro=[...], curso=[...]}",
+    "pergunta": "Qual é o retorno padrão de `Collectors.groupingBy()`?",
+    "opcoes": [
+      "List<T>",
+      "Map<K, List<T>>",
+      "Set<T>",
+      "Map<K, T>"
+    ],
+    "respostaCorreta": "Map<K, List<T>>"
+  },
+  {
+    "id": 14,
+    "titulo": "Stream.reduce()",
+    "categoria": "Streams",
+    "nivel": "avancado",
+    "explicacao": "reduce() combina todos os elementos num único resultado. Requer identidade (valor neutro), acumulador e opcionalmente um combinador (para streams paralelas).",
+    "trechoDecodigo": "List<Integer> numeros = List.of(1, 2, 3, 4, 5);\n\nint soma = numeros.stream()\n    .reduce(0, Integer::sum);\n\nSystem.out.println(soma); // 15",
+    "pergunta": "Por que o elemento \"identidade\" (identity) em `reduce()` deve ser o neutro da operação?",
+    "opcoes": [
+      "Por convenção de nomenclatura",
+      "Porque é o valor retornado quando a stream está vazia",
+      "Para inicializar a JVM",
+      "Não existe essa exigência"
+    ],
+    "respostaCorreta": "Porque é o valor retornado quando a stream está vazia"
+  },
+  {
+    "id": 15,
+    "titulo": "Streams paralelas: quando usar?",
+    "categoria": "Streams",
+    "nivel": "avancado",
+    "explicacao": "parallelStream() divide a carga pelo ForkJoinPool. O overhead de divisão/junção pode tornar streams paralelas mais lentas que sequenciais para coleções pequenas ou operações com efeito colateral.",
+    "trechoDecodigo": "long conta = IntStream.rangeClosed(1, 10_000_000)\n    .parallel()\n    .filter(n -> n % 2 == 0)\n    .count();\n\n// CUIDADO: operações com efeito colateral em stream paralela\n// causam condição de corrida",
+    "pergunta": "Streams paralelas são sempre mais rápidas que sequenciais?",
+    "opcoes": [
+      "Sim — mais threads = mais velocidade",
+      "Não — o overhead de divisão/junção pode superar o ganho em coleções pequenas",
+      "Só para tipos primitivos",
+      "Dependem do número de núcleos do CPU"
+    ],
+    "respostaCorreta": "Não — o overhead de divisão/junção pode superar o ganho em coleções pequenas"
+  },
+  {
+    "id": 16,
+    "titulo": "Wildcards: <? extends T> vs <? super T>",
+    "categoria": "Generics",
+    "nivel": "avancado",
+    "explicacao": "PECS — Producer Extends, Consumer Super. Use `? extends T` quando você só lê da coleção (produtor). Use `? super T` quando você só escreve (consumidor).",
+    "trechoDecodigo": "void imprimirNumeros(List<? extends Number> lista) {\n    for (Number n : lista) System.out.println(n);\n}\n\nvoid adicionarInteiros(List<? super Integer> lista) {\n    lista.add(42);\n}",
+    "pergunta": "Mnemônico PECS significa:",
+    "opcoes": [
+      "Primary Extends, Conditional Super",
+      "Producer Extends, Consumer Super",
+      "Polymorphic Execution, Class Scope",
+      "Nenhuma das anteriores"
+    ],
+    "respostaCorreta": "Producer Extends, Consumer Super"
+  },
+  {
+    "id": 17,
+    "titulo": "Type Erasure em Generics",
+    "categoria": "Generics",
+    "nivel": "avancado",
+    "explicacao": "Em tempo de compilação os tipos genéricos são verificados. Em runtime, o bytecode não os contém — o compilador os apaga (type erasure). Por isso `List<String>` e `List<Integer>` têm o mesmo tipo em runtime.",
+    "trechoDecodigo": "List<String> strings = new ArrayList<>();\nList<Integer> inteiros = new ArrayList<>();\n\n// true — type erasure apagou o parâmetro genérico\nSystem.out.println(strings.getClass() == inteiros.getClass());",
+    "pergunta": "Por que `List<String>` e `List<Integer>` têm o mesmo tipo em runtime?",
+    "opcoes": [
+      "Ambos herdam de Object",
+      "Type erasure remove os parâmetros genéricos no bytecode",
+      "A JVM normaliza tipos numéricos",
+      "São a mesma classe de propósito geral"
+    ],
+    "respostaCorreta": "Type erasure remove os parâmetros genéricos no bytecode"
+  },
+  {
+    "id": 18,
+    "titulo": "Métodos genéricos",
+    "categoria": "Generics",
+    "nivel": "intermediario",
+    "explicacao": "Um método pode declarar seus próprios parâmetros de tipo independentes da classe. Isso permite criar utilitários reutilizáveis sem acoplamento.",
+    "trechoDecodigo": "public class Utils {\n    public static <T> List<T> repetir(T elemento, int vezes) {\n        List<T> resultado = new ArrayList<>();\n        for (int i = 0; i < vezes; i++) resultado.add(elemento);\n        return resultado;\n    }\n}\n\nList<String> tres = Utils.repetir(\"Java\", 3); // [Java, Java, Java]",
+    "pergunta": "Onde o parâmetro de tipo `<T>` de um método genérico é declarado?",
+    "opcoes": [
+      "Na classe que contém o método",
+      "Antes do tipo de retorno na assinatura",
+      "No corpo do método",
+      "No arquivo module-info.java"
+    ],
+    "respostaCorreta": "Antes do tipo de retorno na assinatura"
+  },
+  {
+    "id": 19,
+    "titulo": "Interfaces funcionais e @FunctionalInterface",
+    "categoria": "Lambdas",
+    "nivel": "iniciante",
+    "explicacao": "@FunctionalInterface indica que a interface tem exatamente um método abstrato — requisito para uso com lambdas. A anotação aciona verificação do compilador.",
+    "trechoDecodigo": "@FunctionalInterface\npublic interface Transformador<T, R> {\n    R transformar(T entrada);\n}\n\nTransformador<String, Integer> tamanho = s -> s.length();\nSystem.out.println(tamanho.transformar(\"Java\")); // 4",
+    "pergunta": "O que `@FunctionalInterface` garante em compilação?",
+    "opcoes": [
+      "Que a interface é serializável",
+      "Que há exatamente um método abstrato",
+      "Que pode ser usada em streams",
+      "Que é thread-safe"
+    ],
+    "respostaCorreta": "Que há exatamente um método abstrato"
+  },
+  {
+    "id": 20,
+    "titulo": "Method references: os 4 tipos",
+    "categoria": "Lambdas",
+    "nivel": "intermediario",
+    "explicacao": "Method references são atalhos para lambdas que apenas chamam um método existente. Existem 4 formas: estático, instância de objeto específico, instância de tipo arbitrário e construtor.",
+    "trechoDecodigo": "// 1. Estático\nFunction<String, Integer> parse = Integer::parseInt;\n\n// 2. Instância de objeto específico\nString prefixo = \"Java\";\nPredicate<String> temPrefixo = prefixo::startsWith;\n\n// 3. Instância de tipo arbitrário\nFunction<String, String> upper = String::toUpperCase;\n\n// 4. Construtor\nSupplier<ArrayList<String>> cria = ArrayList::new;",
+    "pergunta": "Qual tipo de method reference usa `NomeClasse::nomeMetodo` para chamar um método de instância?",
+    "opcoes": [
+      "Estático",
+      "Instância de objeto específico",
+      "Instância de tipo arbitrário",
+      "Construtor"
+    ],
+    "respostaCorreta": "Instância de tipo arbitrário"
+  },
+  {
+    "id": 21,
+    "titulo": "Closures: variáveis efetivamente finais",
+    "categoria": "Lambdas",
+    "nivel": "intermediario",
+    "explicacao": "Lambdas só capturam variáveis locais que são effectively final — nunca reatribuídas após sua inicialização. Essa restrição existe porque lambdas podem sobreviver ao escopo que as criou.",
+    "trechoDecodigo": "String mensagem = \"Olá\"; // effectively final\nRunnable r = () -> System.out.println(mensagem); // OK\n\nString outra = \"Oi\";\noutra = \"Tchau\"; // reatribuição!\n// Runnable r2 = () -> System.out.println(outra); // ERRO",
+    "pergunta": "Por que lambdas só podem capturar variáveis effectively final?",
+    "opcoes": [
+      "Limitação da JVM pre-Java 8",
+      "Para evitar condição de corrida quando a lambda sobrevive ao escopo local",
+      "Por performance",
+      "Para compatibilidade com Groovy"
+    ],
+    "respostaCorreta": "Para evitar condição de corrida quando a lambda sobrevive ao escopo local"
+  },
+  {
+    "id": 22,
+    "titulo": "Checked vs Unchecked Exceptions",
+    "categoria": "Exceptions",
+    "nivel": "iniciante",
+    "explicacao": "Checked exceptions (subclasses de Exception, exceto RuntimeException) devem ser declaradas no throws ou capturadas — o compilador exige. Unchecked (RuntimeException e subclasses) são opcionais.",
+    "trechoDecodigo": "// Checked — obrigatório tratar ou declarar\npublic void lerArquivo(String path) throws IOException {\n    Files.readAllBytes(Path.of(path));\n}\n\n// Unchecked — opcional tratar\npublic int dividir(int a, int b) {\n    if (b == 0) throw new ArithmeticException(\"Divisor zero: b=\" + b);\n    return a / b;\n}",
+    "pergunta": "Qual a diferença entre `Exception` e `RuntimeException` quanto à obrigatoriedade de tratamento?",
+    "opcoes": [
+      "Nenhuma — ambas são opcionais",
+      "Exception (checked) exige tratamento; RuntimeException (unchecked) não",
+      "RuntimeException exige; Exception não",
+      "Depende da JVM instalada"
+    ],
+    "respostaCorreta": "Exception (checked) exige tratamento; RuntimeException (unchecked) não"
+  },
+  {
+    "id": 23,
+    "titulo": "Multi-catch e try-with-resources",
+    "categoria": "Exceptions",
+    "nivel": "intermediario",
+    "explicacao": "Multi-catch evita código duplicado quando o tratamento é idêntico. try-with-resources fecha automaticamente qualquer objeto que implemente AutoCloseable, mesmo se lançar exceção.",
+    "trechoDecodigo": "try (InputStream in = new FileInputStream(\"dados.txt\")) {\n    byte[] conteudo = in.readAllBytes();\n} catch (FileNotFoundException | SecurityException e) {\n    System.err.println(\"Acesso negado ou arquivo ausente: \" + e.getMessage());\n}",
+    "pergunta": "Para usar try-with-resources, o recurso deve implementar qual interface?",
+    "opcoes": [
+      "Closeable apenas",
+      "AutoCloseable",
+      "Serializable",
+      "Resource"
+    ],
+    "respostaCorreta": "AutoCloseable"
+  },
+  {
+    "id": 24,
+    "titulo": "Mensagens de exceção úteis",
+    "categoria": "Exceptions",
+    "nivel": "intermediario",
+    "explicacao": "Mensagens de exceção devem conter o valor que causou o problema e o formato esperado. 'Valor inválido' é inútil para depuração; 'CPF inválido: 12345 — esperado 11 dígitos numéricos' economiza horas.",
+    "trechoDecodigo": "public static String validarCpf(String cpf) {\n    if (cpf == null || !cpf.matches(\"\\\\d{11}\")) {\n        throw new IllegalArgumentException(\n            \"CPF inválido: '%s' — esperado 11 dígitos numéricos\".formatted(cpf)\n        );\n    }\n    return cpf;\n}",
+    "pergunta": "O que uma boa mensagem de exceção deve incluir?",
+    "opcoes": [
+      "Apenas o nome da classe",
+      "O valor que causou o erro e o formato esperado",
+      "O stack trace completo",
+      "Apenas o código de erro HTTP"
+    ],
+    "respostaCorreta": "O valor que causou o erro e o formato esperado"
+  },
+  {
+    "id": 25,
+    "titulo": "synchronized: evitando condição de corrida",
+    "categoria": "Threads",
+    "nivel": "intermediario",
+    "explicacao": "synchronized garante que apenas uma thread execute o bloco por vez. Sem ele, operações compostas (ler-modificar-escrever) em variável compartilhada são corrompidas por interleaving.",
+    "trechoDecodigo": "public class Contador {\n    private int valor = 0;\n\n    public synchronized void incrementar() {\n        valor++; // ler, somar, escrever — 3 passos\n    }\n\n    public synchronized int getValor() { return valor; }\n}",
+    "pergunta": "Por que `valor++` sem `synchronized` pode gerar resultado incorreto com múltiplas threads?",
+    "opcoes": [
+      "++ é lento em Java",
+      "É uma operação composta (ler-modificar-escrever) que pode ser interrompida",
+      "A JVM não suporta int em threads",
+      "Não pode — Java é thread-safe por padrão"
+    ],
+    "respostaCorreta": "É uma operação composta (ler-modificar-escrever) que pode ser interrompida"
+  },
+  {
+    "id": 26,
+    "titulo": "ExecutorService e thread pools",
+    "categoria": "Threads",
+    "nivel": "intermediario",
+    "explicacao": "Criar threads manualmente é caro. ExecutorService gerencia um pool reutilizável. Sempre chame shutdown() para liberar os recursos ao final.",
+    "trechoDecodigo": "ExecutorService pool = Executors.newFixedThreadPool(4);\n\nfor (int i = 0; i < 10; i++) {\n    final int tarefa = i;\n    pool.submit(() -> System.out.println(\"Tarefa \" + tarefa));\n}\n\npool.shutdown();",
+    "pergunta": "Por que usar ExecutorService em vez de criar `new Thread()` manualmente?",
+    "opcoes": [
+      "Thread manual é mais lenta",
+      "ExecutorService reutiliza threads, reduzindo overhead de criação",
+      "ExecutorService é mais fácil de debugar",
+      "new Thread foi removido no Java 21"
+    ],
+    "respostaCorreta": "ExecutorService reutiliza threads, reduzindo overhead de criação"
+  },
+  {
+    "id": 27,
+    "titulo": "volatile: visibilidade entre threads",
+    "categoria": "Threads",
+    "nivel": "avancado",
+    "explicacao": "volatile garante que escritas numa variável sejam visíveis imediatamente para outras threads. Resolve visibilidade mas NÃO resolve atomicidade — não substitui synchronized para operações compostas.",
+    "trechoDecodigo": "public class Servico {\n    private volatile boolean rodando = true;\n\n    public void parar() { rodando = false; }\n\n    public void executar() {\n        while (rodando) { /* processa */ }\n    }\n}",
+    "pergunta": "`volatile` resolve qual problema de concorrência — e qual NÃO resolve?",
+    "opcoes": [
+      "Resolve atomicidade, não visibilidade",
+      "Resolve visibilidade, não atomicidade",
+      "Resolve ambos",
+      "Não resolve nenhum — é obsoleto"
+    ],
+    "respostaCorreta": "Resolve visibilidade, não atomicidade"
+  },
+  {
+    "id": 28,
+    "titulo": "Singleton com initialization-on-demand holder",
+    "categoria": "Design Patterns",
+    "nivel": "intermediario",
+    "explicacao": "O holder idiom usa o carregamento lazy de classes da JVM para garantir singleton thread-safe sem synchronized no caminho crítico.",
+    "trechoDecodigo": "public class ConfigManager {\n    private ConfigManager() {}\n\n    private static class ConfigHolder {\n        static final ConfigManager INSTANCIA = new ConfigManager();\n    }\n\n    public static ConfigManager getInstancia() {\n        return ConfigHolder.INSTANCIA;\n    }\n}",
+    "pergunta": "Por que o holder idiom é thread-safe sem `synchronized`?",
+    "opcoes": [
+      "Usa volatile internamente",
+      "A JVM garante que a inicialização de classe ocorre uma única vez de forma segura",
+      "É um hack não documentado",
+      "Não é — pode criar duas instâncias"
+    ],
+    "respostaCorreta": "A JVM garante que a inicialização de classe ocorre uma única vez de forma segura"
+  },
+  {
+    "id": 29,
+    "titulo": "Builder Pattern com inner class",
+    "categoria": "Design Patterns",
+    "nivel": "intermediario",
+    "explicacao": "Builder separa a construção de um objeto complexo da sua representação, permitindo criar variações sem construtores com muitos parâmetros (telescoping constructors).",
+    "trechoDecodigo": "public class Email {\n    private final String para, assunto, corpo;\n    private Email(Builder b) {\n        this.para = b.para; this.assunto = b.assunto; this.corpo = b.corpo;\n    }\n    public static class Builder {\n        private String para, assunto = \"\", corpo = \"\";\n        public Builder(String para) { this.para = para; }\n        public Builder assunto(String v) { this.assunto = v; return this; }\n        public Builder corpo(String v) { this.corpo = v; return this; }\n        public Email build() { return new Email(this); }\n    }\n}",
+    "pergunta": "Qual problema o Builder Pattern resolve em relação a construtores?",
+    "opcoes": [
+      "Construtores são lentos",
+      "Elimina construtores telescópicos com muitos parâmetros opcionais",
+      "Torna a classe serializável",
+      "Reduz uso de memória"
+    ],
+    "respostaCorreta": "Elimina construtores telescópicos com muitos parâmetros opcionais"
+  },
+  {
+    "id": 30,
+    "titulo": "Strategy Pattern com lambdas",
+    "categoria": "Design Patterns",
+    "nivel": "intermediario",
+    "explicacao": "Strategy define uma família de algoritmos intercambiáveis. Com lambdas Java 8+, a interface funcional elimina a necessidade de classes concretas de estratégia.",
+    "trechoDecodigo": "public class Ordenador<T> {\n    private final Comparator<T> estrategia;\n    public Ordenador(Comparator<T> estrategia) { this.estrategia = estrategia; }\n    public List<T> ordenar(List<T> itens) {\n        return itens.stream().sorted(estrategia).collect(Collectors.toList());\n    }\n}\n\nnew Ordenador<String>(String::compareToIgnoreCase).ordenar(lista);",
+    "pergunta": "Como lambdas simplificam a implementação do Strategy Pattern?",
+    "opcoes": [
+      "Tornam o código assíncrono",
+      "Eliminam a necessidade de criar classes concretas de estratégia",
+      "Melhoram a performance",
+      "Não há relação"
+    ],
+    "respostaCorreta": "Eliminam a necessidade de criar classes concretas de estratégia"
+  }
+]

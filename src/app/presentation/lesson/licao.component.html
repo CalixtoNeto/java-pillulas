@@ -1,0 +1,146 @@
+<div class="max-w-3xl mx-auto px-4 py-8">
+
+  <!-- Breadcrumb -->
+  @if (licaoAtual()) {
+    <a [routerLink]="['/trilha', licaoAtual()!.categoria]"
+       class="flex items-center gap-1 text-gray-400 hover:text-white text-sm mb-6 transition-colors">
+      <mat-icon style="font-size:16px;width:16px;height:16px">arrow_back</mat-icon>
+      {{ licaoAtual()!.categoria }}
+    </a>
+  }
+
+  <!-- Lição não encontrada -->
+  @if (!licaoAtual() && !licaoService.carregando()) {
+    <div class="text-center py-16 text-gray-500">
+      <mat-icon style="font-size:48px">error_outline</mat-icon>
+      <p class="mt-2">Lição não encontrada.</p>
+      <a routerLink="/dashboard"
+         mat-stroked-button class="mt-4">Voltar ao Dashboard</a>
+    </div>
+  }
+
+  @if (licaoAtual()) {
+    <!-- Header -->
+    <div class="mb-6">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="inline-block text-xs px-2 py-0.5 rounded-full font-mono"
+              [class]="licaoAtual()!.nivel | nivelCor">
+          {{ licaoAtual()!.nivel | nivelLabel }}
+        </span>
+        <span class="text-xs text-gray-500 font-mono">{{ licaoAtual()!.categoria }}</span>
+      </div>
+      <h1 class="font-mono text-2xl font-bold text-white">{{ licaoAtual()!.titulo }}</h1>
+    </div>
+
+    <!-- Explicação -->
+    <section class="bg-java-surface border border-white/10 rounded-xl p-6 mb-4">
+      <h2 class="text-java-orange font-mono text-sm font-bold uppercase tracking-widest mb-3">
+        📖 Conceito
+      </h2>
+      <p class="text-gray-300 font-sans leading-relaxed whitespace-pre-line">
+        {{ licaoAtual()!.explicacao }}
+      </p>
+    </section>
+
+    <!-- Trecho de código -->
+    @if (licaoAtual()!.trechoDecodigo) {
+      <section class="mb-6">
+        <div class="bg-gray-900 border border-white/10 rounded-xl overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-2 bg-white/5 border-b border-white/10">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            <span class="text-gray-500 text-xs font-mono ml-2">Main.java</span>
+          </div>
+          <pre class="p-4 overflow-x-auto text-sm font-mono text-green-300 leading-relaxed">{{ licaoAtual()!.trechoDecodigo }}</pre>
+        </div>
+      </section>
+    }
+
+    <!-- Quiz -->
+    <section class="bg-java-surface border border-white/10 rounded-xl p-6">
+      <h2 class="text-java-orange font-mono text-sm font-bold uppercase tracking-widest mb-4">
+        🧠 Quiz
+      </h2>
+      <p class="text-white font-sans mb-5">{{ licaoAtual()!.pergunta }}</p>
+
+      <div class="flex flex-col gap-3">
+        @for (opcao of licaoAtual()!.opcoes; track opcao) {
+          <button
+            (click)="responder(opcao)"
+            [disabled]="estadoQuiz() !== 'aguardando'"
+            class="text-left px-4 py-3 rounded-lg border font-mono text-sm transition-all duration-200"
+            [class]="classeOpcao(opcao)">
+            {{ opcao }}
+          </button>
+        }
+      </div>
+
+      <!-- Feedback -->
+      @if (estadoQuiz() !== 'aguardando') {
+        <div class="mt-5 p-4 rounded-lg flex items-start gap-3"
+             [class]="estadoQuiz() === 'correto'
+               ? 'bg-green-900/30 border border-green-500/30'
+               : 'bg-red-900/30 border border-red-500/30'">
+          <mat-icon [class]="estadoQuiz() === 'correto' ? 'text-green-400' : 'text-red-400'">
+            {{ estadoQuiz() === 'correto' ? 'check_circle' : 'cancel' }}
+          </mat-icon>
+          <div>
+            <p [class]="estadoQuiz() === 'correto' ? 'text-green-300' : 'text-red-300'"
+               class="font-sans font-medium">
+              {{ estadoQuiz() === 'correto' ? '🎉 Correto! +20 XP' : 'Não foi dessa vez!' }}
+            </p>
+            @if (estadoQuiz() === 'errado') {
+              <p class="text-gray-400 text-sm mt-1">
+                Resposta correta: <span class="text-white font-mono">{{ licaoAtual()!.respostaCorreta }}</span>
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- Próxima lição -->
+        <div class="mt-4 flex justify-between">
+          <a [routerLink]="['/trilha', licaoAtual()!.categoria]"
+             mat-stroked-button class="text-gray-400">
+            Ver trilha
+          </a>
+
+          @if (proximaLicaoId()) {
+            <a [routerLink]="['/licao', proximaLicaoId()]"
+               mat-flat-button color="warn">
+              Próxima lição →
+            </a>
+          } @else {
+            <a routerLink="/dashboard"
+               mat-flat-button color="warn">
+              Voltar ao Dashboard
+            </a>
+          }
+        </div>
+      }
+    </section>
+    <!-- ADR -->
+    @if (licaoAtual()!.adr; as adr) {
+      <section class="bg-java-surface border border-white/10 rounded-xl p-6 mt-4">
+        <h2 class="text-java-orange font-mono text-sm font-bold uppercase tracking-widest mb-3">
+          🏛️ Registro de decisão (ADR)
+        </h2>
+        <dl class="text-gray-300 font-sans leading-relaxed space-y-3">
+          <div><dt class="text-white font-semibold">Contexto</dt><dd>{{ adr.contexto }}</dd></div>
+          <div><dt class="text-white font-semibold">Decisão</dt><dd>{{ adr.decisao }}</dd></div>
+          <div><dt class="text-white font-semibold">Consequências</dt><dd>{{ adr.consequencias }}</dd></div>
+          @if (adr.alternativas) {
+            <div><dt class="text-white font-semibold">Alternativas</dt><dd>{{ adr.alternativas }}</dd></div>
+          }
+        </dl>
+        @if (licaoAtual()!.fonte; as fonte) {
+          <p class="text-xs text-gray-500 mt-4">
+            Fonte: <a [href]="fonte.url" target="_blank" rel="noopener" class="underline">{{ fonte.autor }}</a>
+          </p>
+        }
+      </section>
+    }
+  }
+
+
+</div>
